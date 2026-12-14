@@ -1,19 +1,25 @@
 # NEURALVERSE — Intelligence Playground
 
-A generative AI research playground with a dark, responsive interface and a FastAPI backend. The app keeps provider credentials on the server and connects the labs to real model, embedding, vision, and web-search APIs.
+An interactive generative AI playground with a responsive browser interface and a FastAPI backend. Provider credentials stay on the server.
+
+## Live demo
+
+**https://indhra96.github.io/neuralverse-intelligence-playground/**
+
+GitHub Actions publishes the static site from frontend/. Navigation and the drawing canvas work in the browser. AI responses, vision predictions, document retrieval, saved experiments, and agents need a separately hosted FastAPI backend and provider key. Use the **⚙** control in the lower left to enter the backend URL. The backend must allow the Pages origin https://indhra96.github.io in CORS_ORIGINS. Never put a provider key in frontend code. GitHub Pages does not host the Python backend.
 
 ## Features
 
-- **Neural Canvas:** drawing tools, image upload, and vision-model classification. Alternative confidence values are estimates, not calibrated classifier probabilities.
-- **Vision Lab:** image descriptions, object and scene analysis, visual Q&A, and visible text extraction.
-- **Prompt Studio:** streamed model responses, JSON output, prompt evolution, and saved experiments.
-- **AI Brain:** streamed responses with usage and latency metrics beside a conceptual visualization. The animation does not expose private model activations or hidden reasoning.
-- **Knowledge Lab:** PDF, TXT, and DOCX extraction; chunking; embeddings; similarity retrieval; and cited answers.
-- **Agent Playground:** separate research, analysis, and writing stages. The research stage requires and invokes the provider's web-search tool; the result includes returned sources and tool status.
+- **Neural Canvas:** local drawing and image input, with optional backend classification.
+- **Vision Lab:** image descriptions, scene analysis, visual Q&A, and text extraction.
+- **Prompt Studio:** streamed model responses, structured JSON, prompt evolution, and saved experiments.
+- **AI Brain:** model responses beside a conceptual visualization; it does not expose hidden reasoning or model activations.
+- **Knowledge Lab:** PDF, TXT, and DOCX extraction, embedding retrieval, and cited answers.
+- **Agent Playground:** research, analysis, and writing stages with web search.
 
 ## Run locally
 
-Requirements: Python 3.10 or newer and an OpenAI API key enabled for the selected models and web search.
+Requires Python 3.10+ and an OpenAI API key enabled for the selected models and web search.
 
 ```bash
 cd backend
@@ -21,56 +27,32 @@ python -m venv .venv
 source .venv/bin/activate       # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
-```
-
-Set `OPENAI_API_KEY` in `backend/.env`, then start the server:
-
-```bash
+# Set OPENAI_API_KEY in .env, then:
 uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Visit **http://127.0.0.1:8000**. The same-origin FastAPI app serves both the frontend and `/api` routes. API documentation is available at **http://127.0.0.1:8000/docs**.
-
-Optional environment variables:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `OPENAI_MODEL` | `gpt-4.1-mini` | Text generation and agent stages |
-| `OPENAI_VISION_MODEL` | `OPENAI_MODEL` | Image understanding and canvas classification |
-| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` | Knowledge Lab embeddings |
-| `DATABASE_PATH` | `backend/neuralverse.sqlite3` | SQLite data location |
-| `CORS_ORIGINS` | localhost:8000 | Allowed browser origins |
+Open http://127.0.0.1:8000. FastAPI serves the frontend and API on the same origin. API docs: http://127.0.0.1:8000/docs.
 
 ## Docker
 
 ```bash
 docker build -t neuralverse .
-docker run --rm -p 8000:8000 \
-  -e OPENAI_API_KEY="$OPENAI_API_KEY" \
-  -v neuralverse-data:/data \
-  neuralverse
+docker run --rm -p 8000:8000 -e OPENAI_API_KEY="$OPENAI_API_KEY" -v neuralverse-data:/data neuralverse
 ```
 
-Then visit **http://localhost:8000**. Configure provider secrets through the hosting platform's secret manager in hosted environments; never commit them or place them in frontend code.
+Configure secrets with the host's secret manager. Never commit keys or place them in frontend code.
 
 ## Project structure
 
 ```text
 .
-├── backend/
-│   ├── main.py
-│   ├── requirements.txt
-│   ├── .env.example
-│   └── .gitignore
-├── frontend/
-│   ├── index.html
-│   ├── app.js
-│   └── styles.css
+├── .github/workflows/pages.yml
+├── backend/ (FastAPI service, requirements, environment example)
+├── frontend/ (static site)
 ├── Dockerfile
-├── .gitignore
 └── README.md
 ```
 
-## Data and deployment notes
+## Data notes
 
-Local data is stored in SQLite. Uploaded documents are sent to the configured provider for embeddings; retrieved excerpts are sent to the text model when answering questions. This is a local, single-user starter and has no user authentication or per-user data isolation. Add those controls, upload limits, and managed encrypted storage before hosting it for multiple users. GitHub Pages alone cannot run this backend; deploy the Docker app to a server that supports Python containers and configure `OPENAI_API_KEY` there.
+The starter stores local data in SQLite. Documents are sent to the configured provider for embeddings and retrieved excerpts are sent to the text model for answers. This is a single-user starter without authentication or user data isolation. Add access controls, upload limits, and managed encrypted storage before hosting it for multiple users.
